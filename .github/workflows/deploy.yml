@@ -1,70 +1,58 @@
-name: Deploy to GitHub Pages
-
+name: Supermarket Pages
 on:
+  workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Check site
-        run: python tools/check-site.py
-
-  deploy:
+          python-version: '3.12'
+      - run: python tools/build.py
+      - run: python tools/test_build.py
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: supermarket-pages
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Stage site files
-        run: |
-          mkdir _site
-          rsync -a \
-            --exclude '.git' --exclude '.github' --exclude '_site' \
-            --exclude 'tools' --exclude 'README.md' --exclude 'CNAME.example' \
-            --exclude '.gitignore' --exclude '.gitattributes' \
-            --exclude '.env' --exclude 'site.env.example' --exclude '_preview' \
-            ./ _site/
-      # Contact details live in repository Variables (Settings > Secrets and
-      # variables > Actions > Variables), not in the HTML. Unset ones stay as
-      # visible [BB_...] placeholders. See site.env.example.
-      - name: Fill contact details from repository variables
-        run: python3 tools/apply-env.py _site
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: python tools/build.py --release --base "$BASE"
         env:
-          BB_PHONE: ${{ vars.BB_PHONE }}
-          BB_WHATSAPP: ${{ vars.BB_WHATSAPP }}
-          BB_STREET_ADDRESS: ${{ vars.BB_STREET_ADDRESS }}
-          BB_PINCODE: ${{ vars.BB_PINCODE }}
-          BB_HOURS_MON_SAT: ${{ vars.BB_HOURS_MON_SAT }}
-          BB_HOURS_SUN: ${{ vars.BB_HOURS_SUN }}
-          BB_LATITUDE: ${{ vars.BB_LATITUDE }}
-          BB_LONGITUDE: ${{ vars.BB_LONGITUDE }}
-          BB_MAPS_LINK: ${{ vars.BB_MAPS_LINK }}
-          BB_MAPS_EMBED: ${{ vars.BB_MAPS_EMBED }}
-          BB_GSTIN: ${{ vars.BB_GSTIN }}
-          BB_FSSAI: ${{ vars.BB_FSSAI }}
-          BB_FACEBOOK_URL: ${{ vars.BB_FACEBOOK_URL }}
-          BB_WHATSAPP_GROUP: ${{ vars.BB_WHATSAPP_GROUP }}
-      - uses: actions/upload-pages-artifact@v3
+          BASE: ${{ steps.pages.outputs.base_url }}
+          SM_NAME: ${{ vars.SM_NAME }}
+          SM_NAME_ML: ${{ vars.SM_NAME_ML }}
+          SM_TOWN: ${{ vars.SM_TOWN }}
+          SM_DISTRICT: ${{ vars.SM_DISTRICT }}
+          SM_STATE: ${{ vars.SM_STATE }}
+          SM_LOCALITY_ML: ${{ vars.SM_LOCALITY_ML }}
+          SM_STREET_ADDRESS: ${{ vars.SM_STREET_ADDRESS }}
+          SM_PINCODE: ${{ vars.SM_PINCODE }}
+          SM_PHONE: ${{ vars.SM_PHONE }}
+          SM_MAPS_LINK: ${{ vars.SM_MAPS_LINK }}
+          SM_HOURS: ${{ vars.SM_HOURS }}
+          SM_DEPARTMENTS: ${{ vars.SM_DEPARTMENTS }}
+          SM_WHATSAPP: ${{ vars.SM_WHATSAPP }}
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-      - id: deployment
+      - id: deploy
         uses: actions/deploy-pages@v4

@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://mancherikalam.com/sitemap.xml
+Disallow: /

@@ -7,3 +7,4 @@ __pycache__/
 # local contact details and preview build
 .env
 _preview/
+_site/

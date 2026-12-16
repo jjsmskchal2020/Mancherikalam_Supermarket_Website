@@ -1,0 +1,36 @@
+<svg viewBox="0 0 600 470" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="mesh" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 0l50 24M0 24L50 0" stroke="#9d521e" fill="none" stroke-width="3" opacity=".36"/></pattern>
+ <g id="leaf"><path fill="#25704b" d="M0 0Q-58-60 0-145Q55-56 0 0"/><path fill="#72a854" d="M0 0Q55-56 0-145Z"/><path d="M0 0v-110" stroke="#134e39" stroke-width="3"/></g>
+ <g id="tom"><path fill="#e8532e" d="M0-40C-65-58-71 42 0 44C64 45 64-59 0-40"/><path d="M-39-21Q-14-41-4-33L23-44L14-35L35-22L4-27L-10-14L-8-29Z" fill="#12523d"/><path d="M-34-6q-4 10 4 19" stroke="#ff9960" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+ <g id="orange"><circle r="43" fill="#ffac24"/><path d="M0-37Q-36-29-43-53Q-12-65 0-37" fill="#16553d"/><path d="M-30-9q2-9 11-14" fill="none" stroke="#ffdf79" stroke-width="6" stroke-linecap="round"/></g>
+ <path id="bag" d="M111 246H490L448 410Q446 422 431 422H174Q156 422 154 411Z"/>
+</defs>
+<path fill="#ddebc8" d="M44 355C-22 155 202 10 376 31S611 265 516 387L84 405Z"/>
+<circle cx="424" cy="124" r="77" fill="#ffce52"/>
+<ellipse cx="308" cy="423" rx="253" ry="17" fill="#194b33" opacity=".15"/>
+<g transform="translate(168 301)"><use href="#leaf" transform="rotate(-60)"/><use href="#leaf" transform="rotate(-36) scale(1.23)"/><use href="#leaf" transform="rotate(-12) scale(1.2)"/></g>
+<g transform="translate(242 202) rotate(-18)">
+<rect x="-37" y="-106" width="74" height="237" ry="42" fill="#d88225"/>
+<rect x="-37" y="-109" width="62" height="232" ry="38" fill="#f5b54e"/>
+<path d="M-30-47q6-30 51-31q-14 22-51 31m0 45q6-30 51-31Q7-11-30-2m0 45q6-30 51-31Q7 34-30 43" fill="#ffe5a0"/></g>
+<g transform="translate(360 179) rotate(10)">
+<path fill="#fffdf0" d="M-54-61L-34-95H27L57-56V90H-54Z"/>
+<path fill="#83b9ad" d="M-54-61H22L27-95H-34Z"/>
+<path fill="#22746a" d="M22-61L39-78L57-56V90H22Z"/>
+<path fill="#105546" d="M-34-105H27V-94H-34Z"/>
+<path fill="#2a857c" d="M-17-40C-76 32 41 25-17-40"/></g>
+<g transform="translate(421 290)"><use href="#leaf" transform="rotate(51) scale(1.14)"/><use href="#leaf" transform="rotate(24) scale(1.32)"/><use href="#leaf" transform="rotate(80)"/></g>
+<use href="#tom" x="188" y="234"/><use href="#orange" x="276" y="217"/><use href="#tom" x="368" y="242"/>
+<use href="#bag" fill="#e5a049"/><use href="#bag" fill="url(#mesh)"/>
+<path d="M111 250h375l-5 23H118Z" fill="#935122" opacity=".6"/>
+<rect x="95" y="233" width="413" height="29" rx="14" fill="#17583e"/>
+<path d="M140 350Q302-103 460 350" fill="none" stroke="#113f31" stroke-width="21" stroke-linecap="round"/>
+<path d="M140 345Q302-108 460 345" fill="none" stroke="#35754c" stroke-width="10" stroke-linecap="round"/>
+<circle cx="300" cy="342" r="60" fill="#fff8da"/>
+<path fill="#195f41" d="M296 363q-44-1-43-46q43 1 43 46m6 0q-4-53 47-62q0 54-47 62"/>
+<path d="M274 374h53" stroke="#195f41" stroke-width="6" stroke-linecap="round"/>
+<use href="#orange" x="474" y="378"/><use href="#orange" transform="translate(523 398) scale(.74)"/>
+<use href="#tom" transform="translate(112 391) rotate(-18) scale(.91)"/>
+<path fill="#f2ab28" d="M97 54l6 21 21 6-21 6-6 21-6-21-21-6 21-6zm432 99 4 14 14 4-14 4-4 14-4-14-14-4 14-4z"/>
+</svg>

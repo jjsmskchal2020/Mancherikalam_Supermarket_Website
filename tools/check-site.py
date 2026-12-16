@@ -1,30 +1,4 @@
-#!/usr/bin/env python3
-"""Structural checks for the Mancherikalam site. Standard library only.
-
-    python tools/check-site.py
-
-Catches the things that actually break this particular site:
-
-  * root-absolute internal paths, which work at a domain root and silently
-    break under a /subpath/ - the main hazard given the site has to run both
-    on jakee4488.github.io/mancherikalam/ and later on its own domain
-    (404.html is exempt; see the comment in that file)
-  * relative links and assets that do not resolve to a file on disk
-  * #fragment links with no matching id, and duplicate ids
-  * unbalanced or unclosed tags
-  * <img> missing alt, width or height (alt for screen readers, the
-    dimensions to stop the page jumping about while images load)
-  * Malayalam spans missing lang="ml"
-  * JSON-LD that is not valid JSON, or that uses a schema.org type that
-    does not exist
-  * pages over the first-load byte budget
-
-It also counts the [PLACEHOLDER] tokens still waiting to be filled in, which
-is a progress report rather than a failure.
-
-Exit code is 0 when every check passes, 1 otherwise.
-"""
-
+"""Validate source previews or generated supermarket pages."""
 import json
 import os
 import re
@@ -33,7 +7,7 @@ import sys
 from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else os.path.dirname(HERE)
 
 HTML_BUDGET = 60 * 1024          # generous; the pages sit far below this
 EXEMPT_ROOT_ABSOLUTE = {"404.html"}
@@ -47,7 +21,7 @@ VOID = {
 # set is almost certainly a typo or an invented type (WholesaleStore, say,
 # which looks plausible but does not exist in the schema.org vocabulary).
 SCHEMA_TYPES = {
-    "Store", "PostalAddress", "GeoCoordinates",
+    "GroceryStore", "PostalAddress", "GeoCoordinates",
     "OpeningHoursSpecification", "Place", "AdministrativeArea",
 }
 
@@ -287,11 +261,13 @@ def check(page_path):
             "%d bytes is over the %d byte budget" % (size, HTML_BUDGET)
         )
 
+    if placeholders:
+        problems.append("Unfilled placeholder")
     return problems, size, placeholders, len(blocks)
 
 
 def main():
-    pages = ["index.html", "privacy.html", "big-bazaar/index.html", "404.html"]
+    pages = ["index.html", "privacy.html", "404.html"]
 
     missing = [p for p in pages if not os.path.exists(os.path.join(ROOT, p))]
     if missing:
