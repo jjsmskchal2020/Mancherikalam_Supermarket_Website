@@ -36,7 +36,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'tel:+919123456789' in home and 'Closed' in home
     assert base+'/privacy.html' in (out/'sitemap.xml').read_text()
     assert 'href="/mancherikalam-supermarket/"' in (out/'404.html').read_text(encoding='utf8')
-    assert not (out/'CNAME').exists() and not (out/'assets/img/sign.webp').exists()
+    assert not (out/'CNAME').exists()
+    assert set((out/'assets/img').iterdir()) == {out/'assets/img/store'}
     assert len(list((out/'assets/img/store').iterdir())) == 13
     assert base+'/assets/img/store/logo.jpg' in home
     for photo in (root/'assets/img/store').iterdir():

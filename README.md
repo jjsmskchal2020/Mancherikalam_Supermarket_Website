@@ -34,10 +34,10 @@ Run `python tools/test_build.py` to test release validation with isolated exampl
 
 ## GitHub Pages
 
-1. Use a new repository under the supermarket's GitHub account. The suggested repository name is `mancherikalam-supermarket`. Review staged files before the first commit. Original warehouse photos remain on disk and must be excluded from a public repository if they are private.
+1. Use a repository under the supermarket's GitHub account. The suggested repository name is `mancherikalam-supermarket`.
 2. Under **Settings → Pages** select **GitHub Actions**. Leave the custom domain blank for the default project URL.
 3. Under **Settings → Secrets and variables → Actions → Variables**, add the SM_ variables above. Enter the values directly, without shell quotes. The release ignores local .env files.
 4. Run **Actions → Supermarket Pages → Run workflow** on main. Pushes and pull requests run checks only. Repeat the manual release after changing repository variables.
 5. Check the HTTPS address shown by the workflow, both languages, the Maps destination, the dialer and a missing URL. Confirm departments and the Malayalam wording with staff before sharing.
 
-The workflow obtains the base URL from Pages and publishes only the generated `_site` folder. It includes the three pages, robots file, sitemap, CSS, JS, .nojekyll and the supermarket logo and 12 photographs in `assets/img/store/`. The inherited warehouse photos are excluded. The photo list and bilingual captions are in `tools/build.py`. To roll back, restore the previous code and variable values and rerun the workflow.
+The workflow obtains the base URL from Pages and publishes only the generated `_site` folder. It includes the three pages, robots file, sitemap, CSS, JS, .nojekyll and the supermarket logo and 12 photographs in `assets/img/store/`. The photo list and bilingual captions are in `tools/build.py`. To roll back, restore the previous code and variable values and rerun the workflow.

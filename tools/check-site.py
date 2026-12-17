@@ -17,9 +17,7 @@ VOID = {
     "meta", "param", "source", "track", "wbr",
 }
 
-# Types actually used by this site's structured data. Anything outside this
-# set is almost certainly a typo or an invented type (WholesaleStore, say,
-# which looks plausible but does not exist in the schema.org vocabulary).
+# Supported types for the supermarket's structured data.
 SCHEMA_TYPES = {
     "GroceryStore", "PostalAddress", "GeoCoordinates",
     "OpeningHoursSpecification", "Place", "AdministrativeArea",
