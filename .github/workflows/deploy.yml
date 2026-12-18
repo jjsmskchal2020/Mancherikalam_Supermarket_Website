@@ -1,6 +1,11 @@
 name: Supermarket Pages
 on:
   workflow_dispatch:
+    inputs:
+      photo_guide:
+        description: Publish a photo guide without contact details or hours
+        type: boolean
+        default: false
   pull_request:
   push:
     branches: [main]
@@ -35,8 +40,9 @@ jobs:
           python-version: '3.12'
       - id: pages
         uses: actions/configure-pages@v5
-      - run: python tools/build.py --release --base "$BASE"
+      - run: python tools/build.py "$MODE" --base "$BASE"
         env:
+          MODE: ${{ inputs.photo_guide && '--guide' || '--release' }}
           BASE: ${{ steps.pages.outputs.base_url }}
           SM_NAME: ${{ vars.SM_NAME }}
           SM_NAME_ML: ${{ vars.SM_NAME_ML }}

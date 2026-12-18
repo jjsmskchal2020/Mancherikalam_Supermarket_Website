@@ -34,6 +34,8 @@ Run `python tools/test_build.py` to test release validation with isolated exampl
 
 ## GitHub Pages
 
+For a first launch without store variables, select **Publish a photo guide without contact details or hours** when running the workflow. This mode uses the Karukachal location and departments pictured in the gallery and ignores environment values. Leave it unchecked for a full release once the required variables are configured.
+
 1. Use a repository under the supermarket's GitHub account. The suggested repository name is `mancherikalam-supermarket`.
 2. Under **Settings → Pages** select **GitHub Actions**. Leave the custom domain blank for the default project URL.
 3. Under **Settings → Secrets and variables → Actions → Variables**, add the SM_ variables above. Enter the values directly, without shell quotes. The release ignores local .env files.

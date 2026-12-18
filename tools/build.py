@@ -15,8 +15,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--base', default='')
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--release', action='store_true')
+mode.add_argument('--guide', action='store_true', help='Publish a photo guide with the confirmed town and a Maps search')
 mode.add_argument('--sample', action='store_true')
 args = parser.parse_args()
+if args.guide:
+    args.release = True
 base = args.base.rstrip('/')
 if args.release and (not base.startswith('https://') or not urlsplit(base).hostname):
     sys.exit('A release requires an HTTPS --base URL')
@@ -27,13 +30,13 @@ if not args.release and not args.sample and (root/'.env').exists():
         if line.startswith('SM_') and '=' in line:
             key, value = line.split('=',1)
             env[key.strip()] = value.strip().strip('"')
-if not args.sample:
+if not args.sample and not args.guide:
     env.update(os.environ)
 
 
 def get(key, default='', required=False):
     value = env.get('SM_'+key,'').strip()
-    if required and args.release and not value:
+    if required and args.release and not args.guide and not value:
         sys.exit('Set SM_'+key+' before publishing')
     return value or default
 
@@ -77,6 +80,8 @@ if chat:
 
 defaults = '🍅|Fruit & vegetables|പഴങ്ങളും പച്ചക്കറികളും;🌾|Rice & grains|അരിയും ധാന്യങ്ങളും;🌶️|Spices|മസാലകൾ;🫒|Cooking oils|പാചക എണ്ണകൾ;🍪|Snacks|പലഹാരങ്ങൾ;🧃|Beverages|പാനീയങ്ങൾ;🧺|Household|വീട്ടുസാധനങ്ങൾ;🧼|Personal care|വ്യക്തിഗത പരിചരണം'
 cards = []
+if args.guide:
+    defaults = '🍪|Biscuits & snacks|ബിസ്കറ്റും പലഹാരങ്ങളും;🥜|Nuts & dried fruit|പരിപ്പുകളും ഉണക്കപ്പഴങ്ങളും;🌶️|Spices|മസാലകൾ;🧃|Chilled drinks|ശീതളപാനീയങ്ങൾ;🧺|Household|വീട്ടുസാധനങ്ങൾ;🧼|Personal care|വ്യക്തിഗത പരിചരണം'
 for item in get('DEPARTMENTS',defaults,True).split(';'):
     fields = [part.strip() for part in item.split('|')]
     if len(fields)!=3 or not all(fields):
@@ -150,6 +155,11 @@ schema = {'@context':'https://schema.org','@type':'GroceryStore','name':name,'ur
           'address':{'@type':'PostalAddress','streetAddress':street,'addressLocality':town,
                      'addressRegion':state,'postalCode':postal,'addressCountry':'IN'},
           'telephone':tel[4:],'hasMap':maps,'openingHoursSpecification':hours}
+if args.guide:
+    for key in ('telephone','hasMap','openingHoursSpecification'):
+        del schema[key]
+    for key in ('postalCode','streetAddress'):
+        del schema['address'][key]
 data = json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c')
 seo = f'<script type="application/ld+json">{data}</script>' if args.release else ''
 
@@ -193,7 +203,7 @@ def page(path, title, content):
 <meta property="og:image" content="{esc(base+'/' if base else '')}assets/img/store/logo.jpg">
 <meta property="og:image:alt" content="{esc(name)}">
 <meta property="og:title" content="{esc(title)}">
-<meta name="description" content="{esc(name)} in {esc(locality)}. Find our departments, store hours and directions.">
+<meta name="description" content="{esc(name)} in {esc(locality)}. Explore our departments, photos and location.">
 {meta}
 {extra}
 <link rel="icon" href="assets/img/store/logo.jpg" type="image/jpeg">
@@ -215,7 +225,9 @@ def page(path, title, content):
 
 
 short = summary if rows and len(rows)<=2 else ''
-page('',name+' in '+locality+' | Hours & Directions',f"""
+visit_extra = (f'<a href="#photos" class="storefront"><img src="assets/img/store/001.jpg" width="289" height="312" loading="lazy" alt="{esc(name)}"></a>'
+               if args.guide else f'<aside><h2>{bi("Opening hours","പ്രവർത്തന സമയം")}</h2>{summary}</aside>')
+page('',name+' in '+locality+(' | Photos & Location' if args.guide else ' | Hours & Directions'),f"""
 <section class="hero wrap">
 <div><p class="eyebrow">{pin}{location}</p>
 <h1>{brand('em')}</h1>
@@ -250,13 +262,13 @@ page('',name+' in '+locality+' | Hours & Directions',f"""
 <div><p class="eyebrow">{bi('Find us','വിലാസം')}</p>
 <h2>{bi('Visit the store','കട സന്ദർശിക്കുക')}</h2>
 <address>{full}</address><div class="actions">{direction}{contact}</div></div>
-<aside><h2>{bi('Opening hours','പ്രവർത്തന സമയം')}</h2>{summary}</aside>
+{visit_extra}
 </section>""")
 page('privacy.html','Privacy | '+name,f"""
 <article class="wrap"><h1>{bi('Privacy','സ്വകാര്യത')}</h1>
 <p>{bi('We store your language preference in this browser. This website has no account, order form or advertising trackers.','ഭാഷയുടെ തിരഞ്ഞെടുപ്പ് ഈ ബ്രൗസറിൽ സൂക്ഷിക്കുന്നു. ഈ സൈറ്റിൽ അക്കൗണ്ടോ ഓർഡർ ഫോമോ പരസ്യ ട്രാക്കറുകളോ ഇല്ല.')}</p>
 <p>{bi('GitHub Pages hosts this site and logs IP addresses for security. External links open other services with their own privacy policies.','ഈ സൈറ്റ് ഹോസ്റ്റ് ചെയ്യുന്ന GitHub Pages സുരക്ഷയ്ക്കായി ഐപി വിലാസങ്ങൾ രേഖപ്പെടുത്തുന്നു. ബാഹ്യ ലിങ്കുകൾ തുറക്കുമ്പോൾ അതത് സേവനങ്ങളുടെ സ്വകാര്യതാ നയങ്ങൾ ബാധകമാണ്.')}</p>
-<a class="btn" href="./#visit">{bi('Contact the store','ബന്ധപ്പെടുക')}</a></article>""")
+<a class="btn" href="./#visit">{bi('Visit the store','കട സന്ദർശിക്കുക')}</a></article>""")
 save('404.html',f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | {esc(name)}</title>
 <style>body{{margin:12vh 8%;background:#03114e;color:white;font:20px system-ui}}a{{color:inherit}}</style></head>
